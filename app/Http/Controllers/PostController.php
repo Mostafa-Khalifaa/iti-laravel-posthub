@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 use App\Models\Post;
 use App\Models\User;
-use Illuminate\Http\Request;
-
+use App\Http\Requests\StorePostRequest;
+use App\Http\Requests\UpdatePostRequest;
 class PostController extends Controller
 {
     /**
@@ -28,13 +28,9 @@ class PostController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StorePostRequest $request)
     {
-        Post::create([
-            'title' => $request->input('title'),
-            'content' => $request->input('content'),
-            'author_id' => $request->input('author_id'),
-        ]);
+        Post::create($request->validated());
 
         return redirect()->route('posts.index')->with('success', 'Post created');
     }
@@ -61,15 +57,12 @@ class PostController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(UpdatePostRequest $request, string $id)
     {
         $post = Post::findOrFail($id);
-        $post->title = $request->input('title');
-        $post->content = $request->input('content');
-        $post->author_id = $request->input('author_id');
-        $post->save();
+        $post->update($request->validated());
 
-        return redirect()->route('posts.index')->with('success', 'Post updated successfully!');
+        return redirect()->route('posts.index')->with('success', 'Post updated');
     }
 
     /**
@@ -80,6 +73,26 @@ class PostController extends Controller
         $post = Post::findOrFail($id);
         $post->delete();
 
-        return redirect()->route('posts.index')->with('success', 'Post deleted successfully!');
+        return redirect()->route('posts.index')->with('success', 'Post deleted');
+    }
+
+    /**
+     * Display a listing of the trashed resources.
+     */
+    public function trashed()
+    {
+        $posts = Post::onlyTrashed()->with('author')->paginate(10);
+        return view('posts.trashed', compact('posts'));
+    }
+
+    /**
+     * Restore the specified resource from storage.
+     */
+    public function restore(string $id)
+    {
+        $post = Post::onlyTrashed()->findOrFail($id);
+        $post->restore();
+
+        return redirect()->route('posts.trashed')->with('success', 'Post restored');
     }
 }
