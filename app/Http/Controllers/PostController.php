@@ -5,6 +5,7 @@ use App\Models\Post;
 use App\Models\User;
 use App\Http\Requests\StorePostRequest;
 use App\Http\Requests\UpdatePostRequest;
+use Illuminate\Support\Facades\Storage;
 class PostController extends Controller
 {
     /**
@@ -30,7 +31,13 @@ class PostController extends Controller
      */
     public function store(StorePostRequest $request)
     {
-        Post::create($request->validated());
+        $validated = $request->validated();
+
+        if ($request->hasFile('image')) {
+            $validated['image'] = $request->file('image')->store('uploads','public');
+        }
+
+        Post::create($validated);
 
         return redirect()->route('posts.index')->with('success', 'Post created');
     }
@@ -51,7 +58,7 @@ class PostController extends Controller
     {
         $post = Post::findOrFail($id);
         $users = User::all();
-        return view('posts.edit', ['post' => $post, 'users' => $users]);
+        return view('posts.edit', compact('post', 'users'));
     }
 
     /**
@@ -59,8 +66,19 @@ class PostController extends Controller
      */
     public function update(UpdatePostRequest $request, string $id)
     {
-        $post = Post::findOrFail($id);
-        $post->update($request->validated());
+       $post = Post::findOrFail($id);
+       
+        $validated = $request->validated();
+
+        if ($request->hasFile('image')) {
+            $oldImage = $post->getRawOriginal('image');
+            if ($oldImage) {
+                Storage::disk('public')->delete($oldImage);
+            }
+            $validated['image'] = $request->file('image')->store('uploads', 'public');
+        }
+
+        $post->update($validated);
 
         return redirect()->route('posts.index')->with('success', 'Post updated');
     }
@@ -93,6 +111,23 @@ class PostController extends Controller
         $post = Post::onlyTrashed()->findOrFail($id);
         $post->restore();
 
-        return redirect()->route('posts.trashed')->with('success', 'Post restored');
+        return redirect()->route('posts.trashed')->with('success', 'Post restored successfully.');
+    }
+
+    /**
+     * Permanently remove the specified resource from storage.
+     */
+    public function forceDelete(string $id)
+    {
+        $post = Post::onlyTrashed()->findOrFail($id);
+        //تجاهل الـ Accessor خالص
+        $imagePath = $post->getRawOriginal('image');
+        if($imagePath){
+            Storage::disk('public')->delete($imagePath);
+        }
+
+        $post->forceDelete();
+
+        return redirect()->route('posts.trashed')->with('success', 'Post permanently deleted.');
     }
 }
