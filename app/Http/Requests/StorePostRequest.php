@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Requests;
-
+use App\Rules\ImageExtensionRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StorePostRequest extends FormRequest
@@ -38,6 +38,12 @@ class StorePostRequest extends FormRequest
                 'bail',
                 'required',
                 'exists:users,id',
+            ],
+            'image' => [
+                'bail',
+                'nullable',
+                'file',
+                new ImageExtensionRule(),
             ],
         ];
     }
