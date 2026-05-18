@@ -255,7 +255,7 @@ resources/views/
 
 ```bash
 # 1. Clone the project
-git clone <https://github.com/Mostafa-Khalifaa/laravel-tasks.git>
+git clone <https://github.com/Mostafa-Khalifaa/iti-laravel-posthub.git>
 cd lab2
 
 # 2. Install PHP dependencies
