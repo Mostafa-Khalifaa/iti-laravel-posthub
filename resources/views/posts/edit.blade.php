@@ -1,37 +1,49 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Edit Post') }}
-        </h2>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+            <h2>Edit post</h2>
+            <a href="{{ route('posts.show', $post->id) }}" class="btn btn-ghost btn-sm">← Cancel</a>
+        </div>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">    <div class="max-w-2xl mx-auto bg-white p-8 rounded shadow border border-gray-200">
-        <h2 class="text-2xl font-bold mb-6 text-gray-800">Edit Post</h2>
-
+    <div style="max-width:640px; margin:1.5rem auto 0;">
         <form action="{{ route('posts.update', $post->id) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PUT')
 
-            <div class="mb-4">
-                <label class="block text-gray-700 text-sm font-bold mb-2">Title</label>
-                <input type="text" name="title" value="{{ old('title', $post->title) }}" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500">
+            {{-- Title --}}
+            <div style="margin-bottom:1.5rem;">
+                <label class="form-label" for="title">Title</label>
+                <input type="text"
+                       id="title"
+                       name="title"
+                       value="{{ old('title', $post->title) }}"
+                       class="form-input {{ $errors->has('title') ? 'is-invalid' : '' }}"
+                       style="font-size:1rem;">
                 @error('title')
-                    <span class="text-red-500 text-sm mt-1">{{ $message }}</span>
+                    <div class="form-error">{{ $message }}</div>
                 @enderror
             </div>
 
-            <div class="mb-4">
-                <label class="block text-gray-700 text-sm font-bold mb-2">Description</label>
-                <textarea name="content" rows="5" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500">{{ old('content', $post->content) }}</textarea>
+            {{-- Content --}}
+            <div style="margin-bottom:1.5rem;">
+                <label class="form-label" for="content">Content</label>
+                <textarea id="content"
+                          name="content"
+                          rows="10"
+                          class="form-textarea {{ $errors->has('content') ? 'is-invalid' : '' }}"
+                          style="resize:vertical; font-size:0.9rem; line-height:1.7;">{{ old('content', $post->content) }}</textarea>
                 @error('content')
-                    <span class="text-red-500 text-sm mt-1">{{ $message }}</span>
+                    <div class="form-error">{{ $message }}</div>
                 @enderror
             </div>
 
-            <div class="mb-6">
-                <label class="block text-gray-700 text-sm font-bold mb-2">Post Creator</label>
-                <select name="author_id" class="shadow border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+            {{-- Author --}}
+            <div style="margin-bottom:1.5rem;">
+                <label class="form-label" for="author_id">Published under</label>
+                <select id="author_id"
+                        name="author_id"
+                        class="form-select {{ $errors->has('author_id') ? 'is-invalid' : '' }}">
                     @foreach ($users as $user)
                         <option value="{{ $user->id }}" {{ old('author_id', $post->author_id) == $user->id ? 'selected' : '' }}>
                             {{ $user->name }}
@@ -39,30 +51,60 @@
                     @endforeach
                 </select>
                 @error('author_id')
-                    <span class="text-red-500 text-sm mt-1">{{ $message }}</span>
+                    <div class="form-error">{{ $message }}</div>
                 @enderror
             </div>
 
-            <div class="mb-6">
-                <label for="image" class="block text-gray-700 text-sm font-bold mb-2">Post Image</label>
-                <input type="file" name="image" id="image" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500">
+            {{-- Cover image --}}
+            <div style="margin-bottom:2rem;">
+                <label class="form-label" for="image">Cover image</label>
+
                 @if($post->image)
-                    <div class="mt-2">
-                        <img src="{{ $post->image }}" alt="Current Image" class="h-32 rounded shadow">
-                        <p class="text-xs text-gray-600 mt-1">Current image. Upload a new one to replace it.</p>
+                    <div style="display:flex; gap:1rem; align-items:flex-start; margin-bottom:0.85rem; padding:0.85rem; border:1px solid #edf2f6; border-radius:8px; background:#faf8f4;">
+                        <img src="{{ $post->image }}" alt="Current cover"
+                             style="height:80px; width:120px; border-radius:5px; object-fit:cover; flex-shrink:0;">
+                        <div>
+                            <div style="font-size:0.8rem; font-weight:500; color:#3d4f5e; margin-bottom:0.25rem;">Current cover</div>
+                            <div style="font-size:0.75rem; color:#8a9aaa;">Upload a new image to replace it.</div>
+                        </div>
                     </div>
                 @endif
+
+                <input type="file"
+                       id="image"
+                       name="image"
+                       accept="image/*"
+                       class="form-file"
+                       onchange="previewImg(this)">
+                <div id="img-preview" style="display:none; margin-top:0.75rem;">
+                    <img id="preview-img" src="" alt="New cover"
+                         style="max-height:180px; border-radius:7px; border:1px solid #dde8ee; object-fit:cover;">
+                    <p style="font-size:0.75rem; color:#8a9aaa; margin-top:0.3rem;">New cover preview</p>
+                </div>
                 @error('image')
-                    <span class="text-red-500 text-sm mt-1">{{ $message }}</span>
+                    <div class="form-error">{{ $message }}</div>
                 @enderror
             </div>
 
-            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">
-                Update
-            </button>
+            {{-- Actions --}}
+            <div style="display:flex; gap:0.75rem; justify-content:flex-end; padding-top:1.25rem; border-top:1px solid #edf2f6;">
+                <a href="{{ route('posts.show', $post->id) }}" class="btn btn-ghost">Cancel</a>
+                <button type="submit" class="btn btn-primary">Save changes</button>
+            </div>
         </form>
     </div>
 
-        </div>
-    </div>
+    <script>
+        function previewImg(input) {
+            const wrap = document.getElementById('img-preview');
+            const img  = document.getElementById('preview-img');
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => { img.src = e.target.result; wrap.style.display = 'block'; };
+                reader.readAsDataURL(input.files[0]);
+            } else {
+                wrap.style.display = 'none';
+            }
+        }
+    </script>
 </x-app-layout>
