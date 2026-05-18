@@ -1,18 +1,33 @@
 <?php
 
-use App\Http\Controllers\ApiAuthController;
-use App\Http\Controllers\ApiPostController;
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\PostController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::post('/register', [ApiAuthController::class, 'register']);
-Route::post('/login', [ApiAuthController::class, 'login']);
+/*
+|--------------------------------------------------------------------------
+| API Routes
+|--------------------------------------------------------------------------
+|
+| Public routes (no authentication required)
+|
+*/
+
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login',    [AuthController::class, 'login']);
+
+/*
+|--------------------------------------------------------------------------
+| Protected routes (Sanctum token required)
+|--------------------------------------------------------------------------
+*/
 
 Route::middleware('auth:sanctum')->group(function () {
 
-    Route::post('/logout', [ApiAuthController::class, 'logout']);
-    Route::get('/posts', [ApiPostController::class, 'index']);
-    Route::get('/posts/{id}', [ApiPostController::class, 'show']);
-    Route::post('/posts', [ApiPostController::class, 'store']);
+    // Auth
+    Route::post('/logout', [AuthController::class, 'logout']);
 
+    // Posts — full CRUD
+    Route::apiResource('posts', PostController::class);
 });

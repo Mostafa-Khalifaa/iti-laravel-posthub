@@ -1,81 +1,126 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('View Post') }}
-        </h2>
-    </x-slot>
+    {{-- No header slot — we build the post header ourselves --}}
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">    <div class="max-w-3xl mx-auto space-y-6">
-        <div class="bg-white p-6 rounded shadow border border-gray-200">
-            <h3 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2">Post Info</h3>
-            <p class="mb-2"><strong class="text-gray-700">Title:</strong> {{ $post->title }}</p>
-            <p class="mb-1"><strong class="text-gray-700">Description:</strong></p>
-            <p class="text-gray-600 bg-gray-50 p-4 rounded mb-4">{{ $post->content }}</p>
-            <p class="text-sm text-gray-500"><strong class="text-gray-700">Created At:</strong> {{ $post->created_at->format('l \of F Y h:i:s A') }}</p>
-            @if($post->image)
-                <p class="text-sm text-gray-500"><strong class="text-gray-700">Post Image:</strong></p>
-                <img src="{{ $post->image }}" alt="Current Image" style="max-height: 128px;" class="rounded shadow">
-            @endif
+    <div style="max-width:700px; margin:0 auto; padding-top:2.5rem;">
+
+        {{-- Breadcrumb --}}
+        <div style="margin-bottom:1.75rem;">
+            <a href="{{ route('posts.index') }}" style="font-size:0.8rem; color:#8a9aaa; text-decoration:none;">
+                ← All posts
+            </a>
         </div>
 
-        <div class="bg-white p-6 rounded shadow border border-gray-200">
-            <h3 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2">Post Creator Info</h3>
-            <p class="mb-2"><strong class="text-gray-700">Name:</strong> {{ $post->author->name }}</p>
-            <p class="mb-2"><strong class="text-gray-700">Email:</strong> {{ $post->author->email }}</p>
-        </div>
-
-        <!-- Comments Section -->
-        <div class="bg-white p-6 rounded shadow border border-gray-200">
-            <h3 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2">Comments ({{ $post->comments()->count() }})</h3>
-            
-            <div class="space-y-4 mb-6">
-                @forelse($post->comments as $comment)
-                    <div class="bg-gray-50 p-4 rounded border border-gray-100">
-                        <div class="flex justify-between items-start mb-2">
-                            <span class="font-semibold text-gray-800">{{ $comment->user->name }}</span>
-                            <span class="text-xs text-gray-500">{{ $comment->created_at->diffForHumans() }}</span>
-                        </div>
-                        <p class="text-gray-700 text-sm mb-3">{{ $comment->body }}</p>
-                        
-                        <!-- Like for Comment -->
-                        <form action="{{ route('comments.like', $comment->id) }}" method="POST">
-                            @csrf
-                            @php
-                                $isCommentLiked = $comment->likes()->where('user_id', auth()->id())->exists();
-                            @endphp
-                            <button type="submit" class="flex items-center gap-1 text-xs {{ $isCommentLiked ? 'text-blue-600 font-bold' : 'text-gray-500' }} hover:text-blue-800 transition duration-150">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="{{ $isCommentLiked ? 'currentColor' : 'none' }}" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5" />
-                                </svg>
-                                <span>{{ $comment->likes()->count() }}</span>
-                            </button>
-                        </form>
+        {{-- Post header --}}
+        <div style="margin-bottom:2rem;">
+            <h1 style="font-size:2.2rem; line-height:1.2; margin:0 0 1rem; color:#1e2830;">
+                {{ $post->title }}
+            </h1>
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.75rem;">
+                <div style="display:flex; align-items:center; gap:0.85rem;">
+                    <div style="width:34px; height:34px; border-radius:50%; background:#708090; display:flex; align-items:center; justify-content:center; font-size:0.78rem; font-weight:600; color:#FAF3E0;">
+                        {{ strtoupper(substr($post->author->name, 0, 1)) }}
                     </div>
-                @empty
-                    <p class="text-gray-500 text-sm">No comments yet. Be the first to comment!</p>
-                @endforelse
+                    <div>
+                        <div style="font-size:0.875rem; font-weight:500; color:#1e2830;">{{ $post->author->name }}</div>
+                        <div style="font-size:0.75rem; color:#8a9aaa;">{{ $post->created_at->format('F j, Y') }}</div>
+                    </div>
+                </div>
+                <div style="display:flex; gap:0.5rem;">
+                    <a href="{{ route('posts.edit', $post->id) }}" class="btn btn-ghost btn-sm">Edit</a>
+                    <form action="{{ route('posts.destroy', $post->id) }}" method="POST"
+                          onsubmit="return confirm('Move to trash?')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-ghost btn-sm" style="color:#b03a2e;">Delete</button>
+                    </form>
+                </div>
             </div>
+        </div>
 
-            <!-- Add Comment Form -->
+        {{-- Cover image --}}
+        @if($post->image)
+            <img src="{{ $post->image }}" alt="{{ $post->title }}"
+                 style="width:100%; max-height:380px; object-fit:cover; border-radius:10px; border:1px solid #edf2f6; margin-bottom:2rem;">
+        @endif
+
+        {{-- Post content --}}
+        <div style="font-size:1rem; line-height:1.85; color:#3d4f5e; margin-bottom:2.5rem; white-space:pre-line;">
+            {{ $post->content }}
+        </div>
+
+        {{-- Divider + meta --}}
+        <div style="border-top:1px solid #edf2f6; padding-top:1.5rem; margin-bottom:2.5rem;">
+            <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap; font-size:0.8rem; color:#8a9aaa;">
+                <span>Slug: <code style="font-family:monospace; background:#f0ece4; padding:0.1rem 0.35rem; border-radius:3px; font-size:0.75rem; color:#5e7080;">{{ $post->slug }}</code></span>
+                <span>·</span>
+                <span>{{ $post->comments()->count() }} {{ $post->comments()->count() === 1 ? 'comment' : 'comments' }}</span>
+                <span>·</span>
+                <span>{{ $post->author->email }}</span>
+            </div>
+        </div>
+
+        {{-- Comments --}}
+        <div style="margin-bottom:3rem;">
+            <h3 style="font-size:1.1rem; margin:0 0 1.25rem;">
+                Comments
+                @if($post->comments->isNotEmpty())
+                    <span style="font-size:0.8rem; font-weight:500; color:#8a9aaa; font-family:'DM Sans',sans-serif;">({{ $post->comments->count() }})</span>
+                @endif
+            </h3>
+
+            @if($post->comments->isNotEmpty())
+                <div style="display:flex; flex-direction:column; gap:1rem; margin-bottom:2rem;">
+                    @foreach($post->comments as $comment)
+                        <div class="comment-card">
+                            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:0.6rem; flex-wrap:wrap; gap:0.5rem;">
+                                <div style="display:flex; align-items:center; gap:0.6rem;">
+                                    <div style="width:28px; height:28px; border-radius:50%; background:#708090; display:flex; align-items:center; justify-content:center; font-size:0.65rem; font-weight:600; color:#FAF3E0;">
+                                        {{ strtoupper(substr($comment->user->name, 0, 1)) }}
+                                    </div>
+                                    <span style="font-size:0.85rem; font-weight:500; color:#1e2830;">{{ $comment->user->name }}</span>
+                                </div>
+                                <span style="font-size:0.75rem; color:#8a9aaa;">{{ $comment->created_at->diffForHumans() }}</span>
+                            </div>
+
+                            <p style="font-size:0.875rem; color:#3d4f5e; line-height:1.65; margin:0 0 0.75rem;">{{ $comment->body }}</p>
+
+                            <form action="{{ route('comments.like', $comment->id) }}" method="POST" style="display:inline;">
+                                @csrf
+                                @php $liked = $comment->likes()->where('user_id', auth()->id())->exists(); @endphp
+                                <button type="submit" class="like-btn {{ $liked ? 'liked' : '' }}">
+                                    <svg width="13" height="13" fill="{{ $liked ? 'currentColor' : 'none' }}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"/>
+                                    </svg>
+                                    {{ $comment->likes()->count() ?: '' }} {{ $liked ? 'Liked' : 'Like' }}
+                                </button>
+                            </form>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <p style="font-family:'Newsreader',serif; font-style:italic; color:#8a9aaa; font-size:0.95rem; margin:0 0 1.75rem;">
+                    No comments yet. Be the first.
+                </p>
+            @endif
+
+            {{-- Comment form --}}
             <form action="{{ route('comments.store', $post->id) }}" method="POST">
                 @csrf
-                <div class="mb-3">
-                    <label for="body" class="block text-sm font-medium text-gray-700 mb-1">Add a Comment</label>
-                    <textarea name="body" id="body" rows="3" class="shadow-sm focus:ring-blue-500 focus:border-blue-500 mt-1 block w-full sm:text-sm border border-gray-300 rounded-md p-2" required placeholder="What are your thoughts?"></textarea>
-                    @error('body')
-                        <span class="text-red-500 text-xs mt-1">{{ $message }}</span>
-                    @enderror
-                </div>
-                <div class="flex justify-end">
-                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded text-sm transition duration-150">
-                        Post Comment
-                    </button>
+                <label class="form-label" for="body">Leave a comment</label>
+                <textarea name="body"
+                          id="body"
+                          rows="4"
+                          required
+                          placeholder="What do you think?"
+                          class="form-textarea {{ $errors->has('body') ? 'is-invalid' : '' }}"
+                          style="margin-bottom:0.75rem; resize:vertical;"></textarea>
+                @error('body')
+                    <div class="form-error" style="margin-top:-0.5rem; margin-bottom:0.75rem;">{{ $message }}</div>
+                @enderror
+                <div style="display:flex; justify-content:flex-end;">
+                    <button type="submit" class="btn btn-primary">Post comment</button>
                 </div>
             </form>
-        </div>
-
-    </div>
         </div>
     </div>
 </x-app-layout>

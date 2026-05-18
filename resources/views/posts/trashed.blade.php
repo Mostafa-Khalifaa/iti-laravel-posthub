@@ -1,70 +1,89 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Trashed Posts') }}
-        </h2>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+            <div>
+                <h2>Trash</h2>
+                <p>{{ $posts->total() }} deleted {{ $posts->total() === 1 ? 'post' : 'posts' }}</p>
+            </div>
+            <a href="{{ route('posts.index') }}" class="btn btn-ghost btn-sm">← All posts</a>
+        </div>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">    <div class="mb-6">
-        <a href="{{ route('posts.index') }}" class="text-blue-600 hover:text-blue-800 font-semibold underline">Back to All Posts</a>
-    </div>
+    <div style="margin-top:0.5rem;">
+        @if($posts->isEmpty())
+            <div style="text-align:center; padding:5rem 2rem; border:1px solid #dde8ee; border-radius:10px; background:#fff;">
+                <p style="font-family:'Newsreader',serif; font-style:italic; font-size:1.1rem; color:#8a9aaa; margin:0 0 1rem;">
+                    The trash is empty.
+                </p>
+                <a href="{{ route('posts.index') }}" class="btn btn-outline">Go to all posts</a>
+            </div>
+        @else
+            <div style="border:1px solid #dde8ee; border-radius:10px; overflow:hidden; background:#fff;">
 
-    <h2 class="text-2xl font-bold mb-6 text-gray-800">Trashed Posts</h2>
+                {{-- Header row --}}
+                <div style="display:grid; grid-template-columns:52px 1fr 140px 160px 180px; gap:0; padding:0.7rem 1rem; border-bottom:2px solid #edf2f6;">
+                    <div style="font-size:0.7rem; color:#8a9aaa; font-weight:600; letter-spacing:0.07em; text-transform:uppercase;"></div>
+                    <div style="font-size:0.7rem; color:#8a9aaa; font-weight:600; letter-spacing:0.07em; text-transform:uppercase;">Post</div>
+                    <div style="font-size:0.7rem; color:#8a9aaa; font-weight:600; letter-spacing:0.07em; text-transform:uppercase;">Author</div>
+                    <div style="font-size:0.7rem; color:#8a9aaa; font-weight:600; letter-spacing:0.07em; text-transform:uppercase;">Deleted</div>
+                    <div style="font-size:0.7rem; color:#8a9aaa; font-weight:600; letter-spacing:0.07em; text-transform:uppercase; text-align:right;">Actions</div>
+                </div>
 
-    <div class="overflow-x-auto bg-white rounded shadow border border-gray-200">
-        <table class="min-w-full divide-y divide-gray-200">
-            <thead class="bg-gray-50">
-                <tr>
-                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">#</th>
-                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Image</th>
-                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
-                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Posted By</th>
-                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Deleted At</th>
-                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-                </tr>
-            </thead>
-            <tbody class="bg-white divide-y divide-gray-200">
                 @foreach ($posts as $post)
-                    <tr class="hover:bg-gray-50">
-                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500">{{ $post->id }}</td>
-                        <td class="px-4 py-4 whitespace-nowrap">
-                            @if ($post->image)
-                                <img src="{{ $post->image }}" alt="Post Image" style="width: 40px; height: 40px; object-fit: cover;" class="rounded shadow">
+                    <div style="display:grid; grid-template-columns:52px 1fr 140px 160px 180px; gap:0; padding:0.85rem 1rem; {{ !$loop->last ? 'border-bottom:1px solid #edf2f6;' : '' }} align-items:center; opacity:0.75; transition:opacity .1s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.75'">
+
+                        {{-- Image --}}
+                        <div>
+                            @if($post->image)
+                                <img src="{{ $post->image }}" alt="" class="thumb" style="opacity:0.6; filter:grayscale(30%);">
                             @else
-                                <span class="text-xs text-gray-400">No image</span>
+                                <div style="width:44px;height:44px;border-radius:5px;background:#fdf3f2;display:flex;align-items:center;justify-content:center;">
+                                    <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#e8b4ae" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7"/></svg>
+                                </div>
                             @endif
-                        </td>
-                        <td class="px-4 py-4 text-sm font-medium text-gray-900">
-                            <div style="max-width: 200px;" class="truncate" title="{{ $post->title }}">{{ $post->title }}</div>
-                        </td>
-                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500">{{ $post->author->name }}</td>
-                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500">{{ $post->deleted_at->format('Y-m-d H:i:s') }}</td>
-                        <td class="px-4 py-4 whitespace-nowrap text-sm font-medium space-x-1">
-                            <form action="{{ route('posts.restore', $post->id) }}" method="POST" class="inline-block">
+                        </div>
+
+                        {{-- Title --}}
+                        <div style="min-width:0; padding-right:1rem;">
+                            <div style="font-size:0.9rem; font-weight:500; color:#5e7080; text-decoration:line-through; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="{{ $post->title }}">
+                                {{ $post->title }}
+                            </div>
+                            <div style="font-size:0.72rem; color:#b8c8d4; margin-top:2px;">/{{ $post->slug }}</div>
+                        </div>
+
+                        {{-- Author --}}
+                        <div style="font-size:0.82rem; color:#8a9aaa; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                            {{ $post->author->name }}
+                        </div>
+
+                        {{-- Deleted at --}}
+                        <div>
+                            <span style="font-size:0.75rem; background:#fdf3f2; color:#b03a2e; padding:0.18rem 0.5rem; border-radius:4px; font-weight:500;">
+                                {{ $post->deleted_at->format('M j, Y') }}
+                            </span>
+                        </div>
+
+                        {{-- Actions --}}
+                        <div style="display:flex; gap:0.4rem; justify-content:flex-end;">
+                            <form action="{{ route('posts.restore', $post->id) }}" method="POST"
+                                  onsubmit="return confirm('Restore this post?')">
                                 @csrf
-                                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white py-1 px-3 rounded text-xs" onclick="return confirm('Are you sure you want to restore this post?')">
-                                    Restore
-                                </button>
+                                <button type="submit" class="btn btn-ghost btn-sm" style="font-size:0.75rem; color:#2d7a4f;">Restore</button>
                             </form>
-                            <form action="{{ route('posts.forceDelete', $post->id) }}" method="POST" class="inline-block">
+                            <form action="{{ route('posts.forceDelete', $post->id) }}" method="POST"
+                                  onsubmit="return confirm('Permanently delete? This cannot be undone.')">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white py-1 px-3 rounded text-xs" onclick="return confirm('Are you sure you want to permanently delete this post? This cannot be undone!')">
-                                    Permanent Delete
-                                </button>
+                                <button type="submit" class="btn btn-ghost btn-sm" style="font-size:0.75rem; color:#b03a2e;">Delete forever</button>
                             </form>
-                        </td>
-                    </tr>
+                        </div>
+                    </div>
                 @endforeach
-            </tbody>
-        </table>
-    </div>
+            </div>
 
-    <div class="mt-6">
-        {{ $posts->links() }}
-    </div>
-
-        </div>
+            <div style="padding:1.25rem 0;">
+                {{ $posts->links() }}
+            </div>
+        @endif
     </div>
 </x-app-layout>
