@@ -18,6 +18,6 @@ class LikeController extends Controller
             $comment->likes()->create(['user_id' => auth()->id()]); 
         }
 
-        return back();
+        return back()->withFragment('comments');
     }
 }
