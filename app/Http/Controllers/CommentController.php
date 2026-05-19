@@ -18,6 +18,6 @@ class CommentController extends Controller
             'user_id' => auth()->id(),
         ]);
 
-        return back()->with('success', 'Comment added');
+        return back()->withFragment('comments')->with('success', 'Comment added');
     }
 }

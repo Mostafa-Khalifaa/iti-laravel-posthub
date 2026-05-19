@@ -60,7 +60,7 @@
         </div>
 
         {{-- Comments --}}
-        <div style="margin-bottom:3rem;">
+        <div id="comments" style="margin-bottom:3rem;">
             <h3 style="font-size:1.1rem; margin:0 0 1.25rem;">
                 Comments
                 @if($post->comments->isNotEmpty())

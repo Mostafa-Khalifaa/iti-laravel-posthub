@@ -7,6 +7,7 @@
     <meta name="description" content="PostHub — A place for your writing">
 
     <title>{{ config('app.name', 'PostHub') }}</title>
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
 
     <!-- Fonts: Newsreader (editorial serif) + DM Sans (clean UI) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">

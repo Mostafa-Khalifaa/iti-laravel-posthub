@@ -37,9 +37,9 @@ class PostController extends Controller
             $validated['image'] = $request->file('image')->store('uploads','public');
         }
 
-        Post::create($validated);
+        $post = Post::create($validated);
 
-        return redirect()->route('posts.index')->with('success', 'Post created');
+        return redirect()->route('posts.show', $post)->with('success', 'Post created');
     }
 
     /**
@@ -80,7 +80,7 @@ class PostController extends Controller
 
         $post->update($validated);
 
-        return redirect()->route('posts.index')->with('success', 'Post updated');
+        return redirect()->route('posts.show', $post)->with('success', 'Post updated');
     }
 
     /**
